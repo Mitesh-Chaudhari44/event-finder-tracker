@@ -1,6 +1,7 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const { getJwtSecret } = require('../config/env');
 
 /**
  * Generate JWT token helper
@@ -8,7 +9,7 @@ const User = require('../models/User');
 const generateToken = (userId, email) => {
   return jwt.sign(
     { id: userId, email },
-    process.env.JWT_SECRET || 'super_secret_jwt_key_event_finder_2026',
+    getJwtSecret(),
     { expiresIn: '7d' }
   );
 };

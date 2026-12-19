@@ -47,19 +47,19 @@ const parseIntentRuleBased = (text) => {
     return { intent: 'LIST_RSVPS', entities: {} };
   }
 
-  // 3. RSVP_EVENT (e.g. "rsvp 1", "interested in 2", "confirm 1")
+  // 3. CANCEL_RSVP (checked before RSVP_EVENT so "cancel rsvp 1" isn't matched as "rsvp 1")
+  const cancelMatch = lower.match(/(?:cancel|remove|delete)\s+(?:rsvp\s+)?#?(\d+)/i);
+  if (cancelMatch) {
+    const index = parseInt(cancelMatch[1], 10) - 1;
+    return { intent: 'CANCEL_RSVP', entities: { index } };
+  }
+
+  // 4. RSVP_EVENT (e.g. "rsvp 1", "interested in 2", "confirm 1")
   const rsvpMatch = lower.match(/(?:rsvp|interested in|confirm)\s+(?:event\s+)?#?(\d+)/i);
   if (rsvpMatch) {
     const index = parseInt(rsvpMatch[1], 10) - 1;
     const status = lower.includes('confirm') ? 'confirmed' : 'interested';
     return { intent: 'RSVP_EVENT', entities: { index, status } };
-  }
-
-  // 4. CANCEL_RSVP (e.g. "cancel 2", "delete rsvp 1")
-  const cancelMatch = lower.match(/(?:cancel|remove|delete)\s+(?:rsvp\s+)?#?(\d+)/i);
-  if (cancelMatch) {
-    const index = parseInt(cancelMatch[1], 10) - 1;
-    return { intent: 'CANCEL_RSVP', entities: { index } };
   }
 
   // 5. SHARE_LINK (e.g. "share 1", "get share link for 2")
@@ -93,7 +93,7 @@ const parseIntentRuleBased = (text) => {
   // 8. SEARCH_EVENTS
   if (/(find|search|show|get|list|events|concert|music|sports|tech|food)/i.test(lower)) {
     let city = null;
-    const cityMatch = lower.match(/in\s+([a-z\s]+?)(?=\s+for|\s+on|\s+this|\s+$)/i);
+    const cityMatch = lower.match(/\bin\s+([a-z\s]+?)(?=\s+(?:for|on|this|today|tomorrow|weekend)\b|$)/i);
     if (cityMatch) city = cityMatch[1].trim();
 
     let category = null;
@@ -382,5 +382,6 @@ const processUserMessage = async (userId, text) => {
 
 module.exports = {
   parseIntent,
+  parseIntentRuleBased,
   processUserMessage,
 };

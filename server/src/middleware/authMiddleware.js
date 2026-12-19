@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const { sendError } = require('../utils/apiResponse');
+const { getJwtSecret } = require('../config/env');
 
 /**
  * Authentication Middleware to verify JWT token
@@ -16,7 +17,7 @@ const protect = (req, res, next) => {
   }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'super_secret_jwt_key_event_finder_2026');
+    const decoded = jwt.verify(token, getJwtSecret());
     req.user = decoded; // Contains id, email, etc.
     next();
   } catch (error) {

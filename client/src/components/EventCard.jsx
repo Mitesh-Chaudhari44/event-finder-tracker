@@ -50,10 +50,14 @@ const EventCard = ({ event, onRsvpUpdate }) => {
 
     setLoading(true);
     try {
-      if (isInterested || isConfirmed) {
+      if (isInterested) {
         await deleteRsvp(event.eventId);
         toast.success('Removed from your saved events');
         if (onRsvpUpdate) onRsvpUpdate(event.eventId, null);
+      } else if (isConfirmed) {
+        await updateRsvpStatus(event.eventId, 'interested');
+        toast.success('Status switched to Interested');
+        if (onRsvpUpdate) onRsvpUpdate(event.eventId, 'interested');
       } else {
         await createRsvp(event.eventId, 'interested');
         toast.success('Marked as Interested!');

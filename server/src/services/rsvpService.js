@@ -2,6 +2,7 @@ const Rsvp = require('../models/Rsvp');
 const User = require('../models/User');
 const ticketmasterService = require('./ticketmasterService');
 const shareService = require('./shareService');
+const { ALLOWED_REMINDER_MINUTES } = require('../config/env');
 
 const calculateDaysLeft = (eventDateStr) => {
   if (!eventDateStr) return 0;
@@ -94,9 +95,8 @@ const updateRsvpStatus = async ({ userId, eventId, status }) => {
  * Update per-event reminder settings & reset notified=false
  */
 const updateRsvpReminder = async ({ userId, eventId, enabled, remindBeforeMinutes }) => {
-  const ALLOWED_MINUTES = [15, 30, 60, 120, 1440];
-  if (remindBeforeMinutes !== undefined && !ALLOWED_MINUTES.includes(Number(remindBeforeMinutes))) {
-    const error = new Error(`remindBeforeMinutes must be one of: ${ALLOWED_MINUTES.join(', ')}`);
+  if (remindBeforeMinutes !== undefined && !ALLOWED_REMINDER_MINUTES.includes(Number(remindBeforeMinutes))) {
+    const error = new Error(`remindBeforeMinutes must be one of: ${ALLOWED_REMINDER_MINUTES.join(', ')}`);
     error.statusCode = 400;
     throw error;
   }

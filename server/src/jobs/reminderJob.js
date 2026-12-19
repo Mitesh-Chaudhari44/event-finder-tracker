@@ -4,6 +4,20 @@ const Notification = require('../models/Notification');
 const { emitToUserRoom } = require('../sockets/socketManager');
 
 /**
+ * Parse event date (YYYY-MM-DD) and time (HH:mm or HH:mm:ss) safely
+ */
+const parseEventStartDate = (dateStr, timeStr = '19:00') => {
+  if (!dateStr) return null;
+  const normalizedTime = /^\d{2}:\d{2}:\d{2}$/.test(timeStr)
+    ? timeStr
+    : /^\d{2}:\d{2}$/.test(timeStr)
+    ? `${timeStr}:00`
+    : '19:00:00';
+  const parsed = new Date(`${dateStr}T${normalizedTime}`);
+  return isNaN(parsed.getTime()) ? null : parsed;
+};
+
+/**
  * Scan database for due reminders, create Notification documents & emit socket events
  */
 const checkAndTriggerReminders = async () => {
@@ -22,19 +36,21 @@ const checkAndTriggerReminders = async () => {
     const { eventSnapshot, reminder } = rsvp;
     if (!eventSnapshot || !eventSnapshot.date) continue;
 
-    const timeStr = eventSnapshot.time || '19:00';
-    const eventStart = new Date(`${eventSnapshot.date}T${timeStr}:00`);
-
-    // Ensure valid date parsing
-    if (isNaN(eventStart.getTime())) continue;
+    const eventStart = parseEventStartDate(eventSnapshot.date, eventSnapshot.time);
+    if (!eventStart) continue;
 
     const leadTimeMs = (reminder.remindBeforeMinutes || 60) * 60 * 1000;
     const reminderDueMs = eventStart.getTime() - leadTimeMs;
 
     // Trigger if reminder lead time has arrived AND event is still in the future
     if (reminderDueMs <= nowMs && eventStart.getTime() > nowMs) {
-      rsvp.reminder.notified = true;
-      await rsvp.save();
+      // Atomically claim this reminder so concurrent workers cannot send duplicates
+      const claimed = await Rsvp.findOneAndUpdate(
+        { _id: rsvp._id, 'reminder.enabled': true, 'reminder.notified': false },
+        { $set: { 'reminder.notified': true } },
+        { new: true }
+      );
+      if (!claimed) continue;
 
       const notification = await Notification.create({
         user: rsvp.user,
@@ -79,4 +95,5 @@ const startReminderJob = () => {
 module.exports = {
   checkAndTriggerReminders,
   startReminderJob,
+  parseEventStartDate,
 };

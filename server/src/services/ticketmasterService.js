@@ -44,9 +44,32 @@ const getSeedEventsWithDynamicDates = () => {
 };
 
 /**
+ * Build a deterministic cache key independent of query parameter insertion order
+ */
+const buildCacheKey = (prefix, params = {}) => {
+  const sorted = Object.keys(params)
+    .filter((k) => params[k] !== undefined && params[k] !== null && params[k] !== '')
+    .sort()
+    .reduce((acc, key) => {
+      acc[key] = params[key];
+      return acc;
+    }, {});
+  return `${prefix}_${JSON.stringify(sorted)}`;
+};
+
+/**
  * Filter and paginate seed events when API fails or returns no results
  */
-const getFilteredSeedEvents = ({ keyword, city, date, category, page = 1, size = 20 }) => {
+const getFilteredSeedEvents = ({
+  keyword,
+  city,
+  date,
+  startDateTime,
+  endDateTime,
+  category,
+  page = 1,
+  size = 20,
+}) => {
   let events = getSeedEventsWithDynamicDates();
 
   if (keyword) {
@@ -66,6 +89,14 @@ const getFilteredSeedEvents = ({ keyword, city, date, category, page = 1, size =
 
   if (date) {
     events = events.filter((e) => e.date === date);
+  } else if (startDateTime || endDateTime) {
+    const startDate = startDateTime ? startDateTime.slice(0, 10) : null;
+    const endDate = endDateTime ? endDateTime.slice(0, 10) : null;
+    events = events.filter((e) => {
+      if (startDate && e.date < startDate) return false;
+      if (endDate && e.date > endDate) return false;
+      return true;
+    });
   }
 
   if (category && category !== 'All') {
@@ -119,17 +150,37 @@ const normalizeTicketmasterEvent = (item) => {
  * Fetch events from Ticketmaster API with 5-minute in-memory caching & fallback
  */
 const fetchEventsFromTicketmaster = async (queryParams) => {
-  const { keyword, city, countryCode = 'US', date, category, page = 1, size = 20 } = queryParams;
+  const {
+    keyword,
+    city,
+    countryCode = 'US',
+    date,
+    startDateTime,
+    endDateTime,
+    category,
+    page = 1,
+    size = 20,
+  } = queryParams;
 
   const apiKey = process.env.TICKETMASTER_API_KEY;
 
   // If API key is missing or default placeholder, immediately return seed events
   if (!apiKey || apiKey === 'your_ticketmaster_api_key_here') {
-    return getFilteredSeedEvents({ keyword, city, date, category, page, size });
+    return getFilteredSeedEvents({ keyword, city, date, startDateTime, endDateTime, category, page, size });
   }
 
-  // Construct cache key
-  const cacheKey = `tm_events_${JSON.stringify(queryParams)}`;
+  // Construct deterministic cache key
+  const cacheKey = buildCacheKey('tm_events', {
+    keyword,
+    city,
+    countryCode,
+    date,
+    startDateTime,
+    endDateTime,
+    category,
+    page,
+    size,
+  });
   const cachedData = eventCache.get(cacheKey);
   if (cachedData) {
     return cachedData;
@@ -151,13 +202,16 @@ const fetchEventsFromTicketmaster = async (queryParams) => {
     if (date) {
       tmUrl.searchParams.append('startDateTime', `${date}T00:00:00Z`);
       tmUrl.searchParams.append('endDateTime', `${date}T23:59:59Z`);
+    } else {
+      if (startDateTime) tmUrl.searchParams.append('startDateTime', startDateTime);
+      if (endDateTime) tmUrl.searchParams.append('endDateTime', endDateTime);
     }
 
     const response = await fetch(tmUrl.toString());
 
     if (!response.ok) {
       console.warn(`Ticketmaster API returned status ${response.status}. Falling back to seed events.`);
-      return getFilteredSeedEvents({ keyword, city, date, category, page, size });
+      return getFilteredSeedEvents({ keyword, city, date, startDateTime, endDateTime, category, page, size });
     }
 
     const json = await response.json();
@@ -165,7 +219,7 @@ const fetchEventsFromTicketmaster = async (queryParams) => {
 
     if (rawEvents.length === 0) {
       // Fallback to seed events if API returns 0 results
-      return getFilteredSeedEvents({ keyword, city, date, category, page, size });
+      return getFilteredSeedEvents({ keyword, city, date, startDateTime, endDateTime, category, page, size });
     }
 
     const normalizedEvents = rawEvents.map(normalizeTicketmasterEvent);
@@ -188,7 +242,7 @@ const fetchEventsFromTicketmaster = async (queryParams) => {
     return result;
   } catch (error) {
     console.error('Ticketmaster API fetch error:', error.message);
-    return getFilteredSeedEvents({ keyword, city, date, category, page, size });
+    return getFilteredSeedEvents({ keyword, city, date, startDateTime, endDateTime, category, page, size });
   }
 };
 
@@ -231,4 +285,5 @@ module.exports = {
   fetchEventById,
   getSeedEventsWithDynamicDates,
   getFilteredSeedEvents,
+  buildCacheKey,
 };

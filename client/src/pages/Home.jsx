@@ -79,9 +79,9 @@ const Home = () => {
       <div className="relative overflow-hidden bg-gradient-to-r from-indigo-900/70 via-purple-900/50 to-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-10 shadow-2xl backdrop-blur-xl">
         <div className="relative z-10 max-w-3xl space-y-3">
           <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 text-xs font-semibold tracking-wide">
-            <span>⚡ Stage 4 Polish</span>
+            <span>⚡ Live Event Discovery</span>
             <span>•</span>
-            <span className="capitalize">{source ? source.replace('_', ' ') : 'Live Feed'}</span>
+            <span className="capitalize">{source ? source.replace(/_/g, ' ') : 'Live Feed'}</span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">

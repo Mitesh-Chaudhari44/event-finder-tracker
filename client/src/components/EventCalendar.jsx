@@ -4,13 +4,13 @@ import { getCalendarEvents } from '../api/events';
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 const EventCalendar = ({ selectedDate, onSelectDate, city, category }) => {
-  // Current visible month (YYYY-MM)
+  // Current visible month & today formatted in local timezone (YYYY-MM-DD)
   const todayObj = new Date();
-  const todayStr = todayObj.toISOString().split('T')[0];
-
   const currentYear = todayObj.getFullYear();
   const currentMonthNum = todayObj.getMonth() + 1;
+  const currentDayNum = todayObj.getDate();
   const initialMonthStr = `${currentYear}-${String(currentMonthNum).padStart(2, '0')}`;
+  const todayStr = `${initialMonthStr}-${String(currentDayNum).padStart(2, '0')}`;
 
   const [visibleMonth, setVisibleMonth] = useState(initialMonthStr);
   const [calendarCounts, setCalendarCounts] = useState({});

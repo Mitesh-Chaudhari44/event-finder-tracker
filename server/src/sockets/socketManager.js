@@ -2,6 +2,7 @@ const { Server } = require('socket.io');
 const jwt = require('jsonwebtoken');
 const ChatMessage = require('../models/ChatMessage');
 const assistantService = require('../services/assistantService');
+const { getJwtSecret } = require('../config/env');
 
 let io = null;
 
@@ -25,7 +26,7 @@ const initSocket = (httpServer) => {
     }
 
     try {
-      const decoded = jwt.verify(token, process.env.JWT_SECRET || 'super_secret_jwt_key_event_finder_2026');
+      const decoded = jwt.verify(token, getJwtSecret());
       socket.user = decoded;
       next();
     } catch (err) {

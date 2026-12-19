@@ -2,6 +2,7 @@ const express = require('express');
 const { body } = require('express-validator');
 const validate = require('../middleware/validateMiddleware');
 const { protect } = require('../middleware/authMiddleware');
+const { ALLOWED_REMINDER_MINUTES } = require('../config/env');
 const { getCurrentUser, updateCurrentUser } = require('../controllers/userController');
 
 const router = express.Router();
@@ -16,8 +17,8 @@ const updateProfileValidation = [
     .withMessage('reminderSettings.enabled must be a boolean'),
   body('reminderSettings.remindBeforeMinutes')
     .optional()
-    .isInt({ min: 1 })
-    .withMessage('reminderSettings.remindBeforeMinutes must be a positive integer'),
+    .isIn(ALLOWED_REMINDER_MINUTES)
+    .withMessage(`reminderSettings.remindBeforeMinutes must be one of: ${ALLOWED_REMINDER_MINUTES.join(', ')}`),
 ];
 
 router.get('/me', protect, getCurrentUser);

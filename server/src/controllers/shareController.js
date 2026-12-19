@@ -3,6 +3,7 @@ const jwt = require('jsonwebtoken');
 const asyncHandler = require('../utils/asyncHandler');
 const { sendSuccess } = require('../utils/apiResponse');
 const shareService = require('../services/shareService');
+const { getJwtSecret } = require('../config/env');
 
 /**
  * @desc    Generate a shareable invite link for an event (requires active RSVP)
@@ -43,7 +44,7 @@ const handleShareClick = asyncHandler(async (req, res) => {
 
   if (jwtToken) {
     try {
-      const decoded = jwt.verify(jwtToken, process.env.JWT_SECRET || 'super_secret_jwt_key_event_finder_2026');
+      const decoded = jwt.verify(jwtToken, getJwtSecret());
       visitorUserId = decoded.id;
     } catch (e) {
       visitorUserId = null;

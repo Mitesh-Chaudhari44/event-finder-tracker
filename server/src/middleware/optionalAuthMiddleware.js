@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const { getJwtSecret } = require('../config/env');
 
 /**
  * Optional Authentication Middleware
@@ -18,7 +19,7 @@ const optionalAuth = (req, res, next) => {
   }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'super_secret_jwt_key_event_finder_2026');
+    const decoded = jwt.verify(token, getJwtSecret());
     req.user = decoded;
   } catch (error) {
     req.user = null;

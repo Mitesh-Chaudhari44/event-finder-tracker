@@ -2,6 +2,7 @@ const express = require('express');
 const { body, param, query } = require('express-validator');
 const validate = require('../middleware/validateMiddleware');
 const { protect } = require('../middleware/authMiddleware');
+const { ALLOWED_REMINDER_MINUTES } = require('../config/env');
 const {
   createRsvp,
   updateRsvp,
@@ -34,8 +35,8 @@ const updateReminderValidation = [
   body('enabled').optional().isBoolean().withMessage('enabled must be a boolean'),
   body('remindBeforeMinutes')
     .optional()
-    .isIn([15, 30, 60, 120, 1440])
-    .withMessage('remindBeforeMinutes must be one of: 15, 30, 60, 120, 1440'),
+    .isIn(ALLOWED_REMINDER_MINUTES)
+    .withMessage(`remindBeforeMinutes must be one of: ${ALLOWED_REMINDER_MINUTES.join(', ')}`),
 ];
 
 const deleteRsvpValidation = [

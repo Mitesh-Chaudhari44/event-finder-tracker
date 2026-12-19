@@ -75,10 +75,14 @@ const EventDetail = () => {
 
     setActionLoading(true);
     try {
-      if (isInterested || isConfirmed) {
+      if (isInterested) {
         await deleteRsvp(event.eventId);
         toast.success('Removed from saved events');
         setEvent((prev) => ({ ...prev, rsvpStatus: null }));
+      } else if (isConfirmed) {
+        await updateRsvpStatus(event.eventId, 'interested');
+        toast.success('Status switched to Interested');
+        setEvent((prev) => ({ ...prev, rsvpStatus: 'interested' }));
       } else {
         await createRsvp(event.eventId, 'interested');
         toast.success('Marked as Interested!');

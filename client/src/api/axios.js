@@ -25,10 +25,17 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    const status = error.response?.status || 500;
+
+    // Notify AuthContext when an authenticated request receives 401
+    if (status === 401 && error.config?.headers?.Authorization) {
+      window.dispatchEvent(new CustomEvent('auth:unauthorized'));
+    }
+
     const customError = {
       message: error.response?.data?.message || 'Something went wrong. Please try again.',
       data: error.response?.data?.data || null,
-      status: error.response?.status || 500,
+      status,
     };
     return Promise.reject(customError);
   }
