@@ -8,7 +8,10 @@ const { startReminderJob } = require('./jobs/reminderJob');
 const PORT = process.env.PORT || 5000;
 
 // Connect to MongoDB Database
-connectDB();
+connectDB().catch((error) => {
+  console.error(`Error connecting to MongoDB: ${error.message}`);
+  process.exit(1);
+});
 
 const server = http.createServer(app);
 

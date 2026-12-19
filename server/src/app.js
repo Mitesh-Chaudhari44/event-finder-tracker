@@ -3,6 +3,7 @@ const cors = require('cors');
 const helmet = require('helmet');
 const cookieParser = require('cookie-parser');
 const routes = require('./routes');
+const connectDB = require('./config/db');
 const errorMiddleware = require('./middleware/errorMiddleware');
 const { sendError } = require('./utils/apiResponse');
 
@@ -22,6 +23,19 @@ app.use(express.urlencoded({ extended: true }));
 
 app.get('/api/health', (req, res) => {
   res.status(200).json({ success: true, data: null, message: 'Server is healthy and running' });
+});
+
+app.use('/api', async (req, res, next) => {
+  if (process.env.NODE_ENV === 'test') {
+    return next();
+  }
+
+  try {
+    await connectDB();
+    return next();
+  } catch (error) {
+    return next(error);
+  }
 });
 
 app.use('/api', routes);
