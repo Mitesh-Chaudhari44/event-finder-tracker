@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
-import { useSocket } from '../context/SocketContext';
+import { useSocket, useSocketConfigured } from '../context/SocketContext';
 import { getChatHistory } from '../api/chat';
 import EventCard from '../components/EventCard';
 
@@ -16,6 +16,7 @@ const QUICK_PROMPTS = [
 const ChatPage = () => {
   const { isAuthenticated } = useAuth();
   const socket = useSocket();
+  const socketConfigured = useSocketConfigured();
 
   const [messages, setMessages] = useState([]);
   const [inputText, setInputText] = useState('');
@@ -111,7 +112,7 @@ const ChatPage = () => {
         </div>
         <div className="flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-xs font-semibold text-slate-300">
           <span className={`w-2.5 h-2.5 rounded-full ${socket ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`}></span>
-          <span>{socket ? 'Socket.IO Connected' : 'Connecting...'}</span>
+          <span>{socket ? 'Socket.IO Connected' : socketConfigured ? 'Connecting...' : 'Real-time unavailable'}</span>
         </div>
       </div>
 

@@ -269,6 +269,7 @@ Manual integration scripts are available under `server/scratch/`:
 - **No Automated Frontend Component Tests**: Frontend verification currently relies on Vite production builds and manual browser walkthroughs (Vitest / React Testing Library tests are not yet added).
 - **No Full MongoDB CI Test Harness**: `npm test` runs unit tests and Express middleware/route tests without spinning up an isolated MongoDB instance (`mongodb-memory-server` is not configured).
 - **Cookie-Based Visitor Tracking**: Unique share clicks use a `visitorId` HTTP-only cookie when a visitor isn't signed in, so clearing cookies or switching browsers counts as a new visitor.
+- **Vercel Serverless Real-Time Features**: Vercel serves the REST API, but its serverless functions do not keep a Socket.IO connection or the reminder cron worker running. Deploy `server/src/server.js` on a persistent host and set `VITE_SOCKET_URL` to that public server URL to enable chat and live notifications. Without it, the production client disables Socket.IO instead of trying `localhost`.
 - **Rate Limiting**: Express rate limiting (e.g., `express-rate-limit`) is not yet configured on auth or public endpoints.
 - **Seed Fallback Scope**: When Ticketmaster API is unconfigured or returns zero results, search results fall back to the static dataset in `server/src/data/seedEvents.json`.
 
